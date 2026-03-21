@@ -1,6 +1,13 @@
 :host {
   display: block;
   background: white;
+  height: 100%;
+}
+
+mwl-calendar-week-view,
+mwl-calendar-day-view {
+  display: block;
+  height: 800px; /* 🔥 REQUIRED */
 }
 
 .calendar-scroll {

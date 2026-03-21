@@ -7,8 +7,11 @@ import {
   CalendarDateFormatter,
   CalendarEvent,
   CalendarModule,
-  DateFormatterParams
+  DateFormatterParams,
+  DateAdapter // 👈 ADD THIS
 } from 'angular-calendar';
+
+import { adapterFactory } from 'angular-calendar/date-adapters/date-fns'; // 👈 ADD THIS
 
 import { CommonModule, registerLocaleData } from '@angular/common';
 import { format } from 'date-fns';
@@ -46,7 +49,13 @@ export class DanishCalendarDateFormatter extends CalendarDateFormatter {
   ],
   providers: [
     { provide: LOCALE_ID, useValue: 'da-DK' },
-    { provide: CalendarDateFormatter, useClass: DanishCalendarDateFormatter }
+    { provide: CalendarDateFormatter, useClass: DanishCalendarDateFormatter },
+
+    // 🔥 ADD THIS BLOCK
+    {
+      provide: DateAdapter,
+      useFactory: adapterFactory
+    }
   ],
   templateUrl: './calendar.html',
   styleUrl: './calendar.scss'
@@ -71,11 +80,13 @@ export class CalendarComponent implements OnInit {
   loadError: string | null = null;
 
   ngOnInit(): void {
-    const role = this.userService.currentUser()?.role?.toUpperCase();
-    this.isDayView = role === 'CHILD';
-
-    this.loadFamilyUsers();
-    this.loadEvents();
+    this.events = [
+      {
+        title: 'TEST EVENT',
+        start: new Date(),
+        end: new Date(new Date().getTime() + 60 * 60 * 1000)
+      }
+    ];
   }
 
   loadEvents(): void {
