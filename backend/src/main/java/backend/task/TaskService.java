@@ -4,8 +4,12 @@ import backend.user.User;
 import backend.user.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class TaskService {
@@ -14,7 +18,7 @@ public class TaskService {
     private final UserRepository userRepository;
 
     public TaskService(TaskRepository taskRepository,
-                       UserRepository userRepository) {
+            UserRepository userRepository) {
         this.taskRepository = taskRepository;
         this.userRepository = userRepository;
     }
@@ -29,6 +33,7 @@ public class TaskService {
         }
 
         List<User> users = userRepository.findAllById(userIds);
+        validateAllUsersExist(userIds, users);
 
         task.setUsers(users);
         task.setChecked(false);
@@ -42,7 +47,8 @@ public class TaskService {
 
     public Task markAsCompleted(Long taskId) {
         Task task = taskRepository.findById(taskId)
-                .orElseThrow();
+                .orElseThrow(
+                        () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Task not found with id: " + taskId));
 
         task.setChecked(true);
         return taskRepository.save(task);
@@ -53,9 +59,9 @@ public class TaskService {
     }
 
     public Task getTaskById(Long id) {
-   
+
         return taskRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Task not found with id: " + id));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Task not found with id: " + id));
     }
 
     public void deleteTask(Long id) {
@@ -76,9 +82,11 @@ public class TaskService {
         }
 
         Task existing = taskRepository.findById(taskId)
-                .orElseThrow(() -> new RuntimeException("Task not found with id: " + taskId));
+                .orElseThrow(
+                        () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Task not found with id: " + taskId));
 
         List<User> users = userRepository.findAllById(userIds);
+        validateAllUsersExist(userIds, users);
 
         existing.setName(updatedTask.getName());
         existing.setDescription(updatedTask.getDescription());
@@ -98,5 +106,12 @@ public class TaskService {
     @Transactional(readOnly = true)
     public List<Task> getTasksByUserId(Long userId) {
         return taskRepository.findByUsers_Id(userId);
+    }
+
+    private void validateAllUsersExist(List<Long> requestedUserIds, List<User> foundUsers) {
+        Set<Long> uniqueRequested = new HashSet<>(requestedUserIds);
+        if (foundUsers.size() != uniqueRequested.size()) {
+            throw new IllegalArgumentException("One or more selected users do not exist");
+        }
     }
 }

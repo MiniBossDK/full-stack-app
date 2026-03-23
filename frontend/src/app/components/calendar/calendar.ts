@@ -57,7 +57,7 @@ export class CalendarComponent implements OnInit {
     private dialog: MatDialog,
     private calendarEventService: CalendarEventService,
     private userService: UserService
-  ) {}
+  ) { }
 
   @Input() viewDate: Date = new Date();
   locale = 'da-DK';
@@ -243,7 +243,14 @@ export class CalendarComponent implements OnInit {
 
     request$.subscribe({
       next: () => this.loadEvents(),
-      error: () => this.loadError = 'Failed to save event'
+      error: (err) => {
+        if (result.mode === 'update' && err?.status === 404) {
+          this.loadError = 'Task no longer exists. Calendar has been refreshed.';
+          this.loadEvents();
+          return;
+        }
+        this.loadError = 'Failed to save event';
+      }
     });
   }
 
