@@ -2,6 +2,7 @@ package backend.user;
 
 import java.util.List;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import backend.task.Task;
 import backend.task.TaskController;
 import backend.task.TaskDto;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/users")
+@PreAuthorize("isAuthenticated()")
 public class UserController {
 
     private final UserService userService;
@@ -61,7 +63,7 @@ public class UserController {
 
     @PostMapping("/{id}/validate-pin")
     public ResponseEntity<ProfileAuthResponseDto> validatePin(
-            @PathVariable Long id, 
+            @PathVariable Long id,
             @RequestBody PinValidationRequest request,
             jakarta.servlet.http.HttpServletResponse response) {
         return ResponseEntity.ok(userService.validatePin(id, request.pin(), response));

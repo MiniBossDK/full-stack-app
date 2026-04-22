@@ -3,6 +3,7 @@ package backend.image;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
@@ -10,6 +11,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/images")
+@PreAuthorize("isAuthenticated()")
 public class ImageController {
 
     private final ImageRepository imageRepository;
@@ -43,7 +45,6 @@ public class ImageController {
                 .contentType(MediaType.IMAGE_PNG)
                 .body(image.getImage());
     }
-
 
     @GetMapping("/avatars/{category}")
     @Transactional(readOnly = true)

@@ -3,11 +3,13 @@ package backend.message.controller;
 import backend.message.dto.MessageRequestDto;
 import backend.message.dto.MessageResponseDto;
 import backend.message.MessageService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Controller;
 
 @Controller
+@PreAuthorize("isAuthenticated()")
 public class MessageSocketController {
 
     private final MessageService messageService;
