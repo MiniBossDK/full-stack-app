@@ -6,10 +6,12 @@ import backend.message.MessageService;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import java.security.Principal;
 
 @Controller
+@PreAuthorize("isAuthenticated()")
 public class MessageSocketController {
 
     private final MessageService messageService;
