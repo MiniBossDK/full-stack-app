@@ -3,7 +3,6 @@ package backend.user;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import backend.task.Task;
 import backend.task.TaskController;
 import backend.task.TaskDto;
 import backend.task.TaskService;
@@ -44,8 +43,7 @@ public class UserController {
 
     @GetMapping("/{id}/tasks")
     public ResponseEntity<List<TaskDto>> getTasksByUserId(@PathVariable Long id) {
-        List<Task> tasks = taskService.getTasksByUserId(id);
-        List<TaskDto> taskDTOs = tasks.stream()
+        List<TaskDto> taskDTOs = taskService.getTasksForUser(id).stream()
                 .map(TaskController::convertToDto)
                 .toList();
         return ResponseEntity.ok(taskDTOs);

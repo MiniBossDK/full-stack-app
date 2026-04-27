@@ -41,34 +41,22 @@ public class TaskController {
         if (Boolean.TRUE.equals(request.getSeparateTasks())) {
             Task lastTask = null;
             for (Long userId : request.getUserIds()) {
-                Task task = new Task();
-                task.setName(payload.getName().trim());
-                task.setDescription(payload.getDescription());
-                task.setPoints(payload.getPoints() != null ? payload.getPoints() : 0);
-                task.setChecked(false);
-                task.setTimestamp(payload.getTimestamp());
-                task.setRepeatEvery(payload.getRepeatEvery());
-                task.setRepeatUntil(payload.getRepeatUntil());
+                Task task = buildTask(payload, false);
                 lastTask = taskService.createTask(task, List.of(userId), payload.getImageId());
             }
             return convertToDto(lastTask);
         }
 
-        Task task = new Task();
-        task.setName(payload.getName().trim());
-        task.setDescription(payload.getDescription());
-        task.setPoints(payload.getPoints() != null ? payload.getPoints() : 0);
-        task.setChecked(false);
-        task.setTimestamp(payload.getTimestamp());
-        task.setRepeatEvery(payload.getRepeatEvery());
-        task.setRepeatUntil(payload.getRepeatUntil());
+        Task task = buildTask(payload, false);
 
         return convertToDto(taskService.createTask(task, request.getUserIds(), payload.getImageId()));
     }
 
     @GetMapping("/user/{userId}")
-    public List<Task> getTasksForUser(@PathVariable Long userId) {
-        return taskService.getTasksForUser(userId);
+    public List<TaskDto> getTasksForUser(@PathVariable Long userId) {
+        return taskService.getTasksForUser(userId).stream()
+                .map(TaskController::convertToDto)
+                .toList();
     }
 
     @PutMapping("/{taskId}/complete")
@@ -93,14 +81,7 @@ public class TaskController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "At least one userId is required");
         }
 
-        Task task = new Task();
-        task.setName(payload.getName().trim());
-        task.setDescription(payload.getDescription());
-        task.setPoints(payload.getPoints() != null ? payload.getPoints() : 0);
-        task.setChecked(payload.getChecked());
-        task.setTimestamp(payload.getTimestamp());
-        task.setRepeatEvery(payload.getRepeatEvery());
-        task.setRepeatUntil(payload.getRepeatUntil());
+        Task task = buildTask(payload, null);
 
         if (Boolean.TRUE.equals(request.getSeparateTasks()) && request.getUserIds().size() > 1) {
 
@@ -110,14 +91,7 @@ public class TaskController {
 
             for (int i = 1; i < request.getUserIds().size(); i++) {
                 Long nextUserId = request.getUserIds().get(i);
-                Task newTask = new Task();
-                newTask.setName(task.getName());
-                newTask.setDescription(task.getDescription());
-                newTask.setPoints(task.getPoints());
-                newTask.setChecked(false);
-                newTask.setTimestamp(task.getTimestamp());
-                newTask.setRepeatEvery(task.getRepeatEvery());
-                newTask.setRepeatUntil(task.getRepeatUntil());
+                Task newTask = buildTask(payload, false);
                 taskService.createTask(newTask, List.of(nextUserId), payload.getImageId());
             }
             return convertToDto(updatedFirst);
@@ -145,9 +119,16 @@ public class TaskController {
         return convertToDto(taskService.getTaskById(id));
     }
 
-    @GetMapping
-    public TaskDto getTaskByUserId(@PathVariable Long userId) {
-        return convertToDto(taskService.getTaskById(userId));
+    private static Task buildTask(CreateTaskRequest.TaskPayload payload, Boolean defaultChecked) {
+        Task task = new Task();
+        task.setName(payload.getName().trim());
+        task.setDescription(payload.getDescription());
+        task.setPoints(payload.getPoints() != null ? payload.getPoints() : 0);
+        task.setChecked(payload.getChecked() != null ? payload.getChecked() : defaultChecked);
+        task.setTimestamp(payload.getTimestamp());
+        task.setRepeatEvery(payload.getRepeatEvery());
+        task.setRepeatUntil(payload.getRepeatUntil());
+        return task;
     }
 
     public static TaskDto convertToDto(Task task) {

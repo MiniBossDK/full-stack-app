@@ -2,9 +2,8 @@ import { Component, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { FormsModule } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../../auth/auth.service';
-import { UserService } from '../../services/user.service';
+import { CreateMemberRequest, UserService } from '../../services/user.service';
 
 @Component({
   selector: 'app-create-member-page',
@@ -15,7 +14,6 @@ import { UserService } from '../../services/user.service';
 })
 export class CreateMemberPageComponent implements OnInit {
   private router = inject(Router);
-  private http = inject(HttpClient);
   private authService = inject(AuthService);
   private userService = inject(UserService);
 
@@ -64,7 +62,7 @@ export class CreateMemberPageComponent implements OnInit {
 
     this.showError = false;
 
-    const newUser = {
+    const newUser: CreateMemberRequest = {
       name: this.name,
       email: this.familyEmail,
       pincode: this.pinCode,
@@ -75,7 +73,7 @@ export class CreateMemberPageComponent implements OnInit {
       },
     };
 
-    this.http.post('/api/users', newUser).subscribe({
+    this.userService.createMember(newUser).subscribe({
       next: () => {
         this.router.navigateByUrl(this.returnUrl);
       },

@@ -1,9 +1,8 @@
-import { Component, OnInit, inject, signal } from '@angular/core'; // <-- Import signal
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../../auth/auth.service';
-import { User, UserService } from '../../services/user.service';
+import { EditMemberRequest, User, UserService } from '../../services/user.service';
 
 @Component({
   selector: 'app-edit-member-page',
@@ -15,11 +14,9 @@ import { User, UserService } from '../../services/user.service';
 export class EditMemberPageComponent implements OnInit {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
-  private http = inject(HttpClient);
   private authService = inject(AuthService);
   private userService = inject(UserService);
 
-  // 1. Define your state as Signals
   user = signal<User | null>(null);
   name = signal('');
   pinCode = signal('');
@@ -40,7 +37,7 @@ export class EditMemberPageComponent implements OnInit {
     }
 
     if (userId) {
-      this.http.get<User>(`/api/users/${userId}`).subscribe({
+      this.userService.getUser(Number(userId)).subscribe({
         next: (userData) => {
           this.user.set(userData);
           this.name.set(userData.name);
@@ -66,8 +63,6 @@ export class EditMemberPageComponent implements OnInit {
   }
 
   onSubmit(): void {
-    console.log('Submit!');
-
     if (!this.familyEmail || !this.user()?.id) {
       this.showError.set(true);
       return;
@@ -75,20 +70,22 @@ export class EditMemberPageComponent implements OnInit {
 
     this.showError.set(false);
 
-    const updatedUser = {
+    const updatedUser: EditMemberRequest = {
       name: this.name(),
       pincode: this.pinCode(),
       role: this.role(),
     };
 
-    console.log(updatedUser);
-
-    this.http.put(`/api/users/${this.user()!.id}`, updatedUser).subscribe({
-      next: () => this.router.navigateByUrl(this.returnUrl),
+    this.userService.editMember(this.user()!.id, updatedUser).subscribe({
+      next: () => this.router.navigateByUrl(this.returnUrl || '/admin'),
+      error: (err) => {
+        console.error('Error updating member:', err);
+        this.showError.set(true);
+      },
     });
   }
 
   onCancel(): void {
-    this.router.navigateByUrl(this.returnUrl);
+    this.router.navigateByUrl(this.returnUrl || '/admin');
   }
 }

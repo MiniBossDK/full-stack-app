@@ -25,6 +25,23 @@ export interface ProfileAuthResponse {
   role: string;
 }
 
+export interface CreateMemberRequest {
+  name: string;
+  email: string;
+  pincode: string;
+  role: string;
+  totalPoints: number;
+  family: {
+    email: string;
+  };
+}
+
+export interface EditMemberRequest {
+  name: string;
+  pincode: string;
+  role: string;
+}
+
 const STORAGE_KEY = 'currentUser';
 
 @Injectable({ providedIn: 'root' })
@@ -51,6 +68,14 @@ export class UserService {
 
   editUser(user: User) {
     return this.http.put<User>(`${this.apiUrl}/${user.id}`, user);
+  }
+
+  editMember(id: number, request: EditMemberRequest): Observable<User> {
+    return this.http.put<User>(`${this.apiUrl}/${id}`, request);
+  }
+
+  createMember(request: CreateMemberRequest): Observable<User> {
+    return this.http.post<User>(this.apiUrl, request);
   }
 
   getUser(id: number): Observable<User> {
