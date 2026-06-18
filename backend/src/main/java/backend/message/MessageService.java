@@ -4,6 +4,7 @@ import backend.message.dto.MessageRequestDto;
 import backend.user.User;
 import backend.user.UserService;
 import org.springframework.stereotype.Service;
+import org.springframework.security.access.AccessDeniedException;
 import backend.message.dto.MessageResponseDto;
 import java.util.stream.Collectors;
 import java.time.LocalDateTime;
@@ -16,14 +17,19 @@ public class MessageService {
     private final UserService userService;
 
     public MessageService(MessageRepository messageRepository,
-                          UserService userService) {
+            UserService userService) {
         this.messageRepository = messageRepository;
         this.userService = userService;
     }
 
-    public MessageResponseDto saveMessage(MessageRequestDto dto) {
+    public MessageResponseDto saveMessage(MessageRequestDto dto, String authenticatedFamilyEmail) {
 
         User user = userService.getUserEntityById(dto.userId());
+        String userFamilyEmail = user.getFamily() != null ? user.getFamily().getEmail() : null;
+
+        if (userFamilyEmail == null || !userFamilyEmail.equalsIgnoreCase(authenticatedFamilyEmail)) {
+            throw new AccessDeniedException("User does not belong to authenticated family");
+        }
 
         Message message = new Message();
         message.setUser(user);

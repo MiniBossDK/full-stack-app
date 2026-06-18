@@ -28,11 +28,12 @@ public class TaskService {
         Long activeUserId = backend.common.security.SecurityUtils.getCurrentUserId();
         String role = backend.common.security.SecurityUtils.getCurrentRole();
 
-        // If logged in as a specific user, and that user is a CHILD, only show their tasks
+        // If logged in as a specific user, and that user is a CHILD, only show their
+        // tasks
         if (activeUserId != null && "CHILD".equalsIgnoreCase(role)) {
             return taskRepository.findByUsers_Id(activeUserId);
         }
-        
+
         // Otherwise (Parent or Family login), show all family tasks
         return taskRepository.findDistinctByUsers_Family_Email(familyEmail);
     }
@@ -90,13 +91,14 @@ public class TaskService {
         String role = backend.common.security.SecurityUtils.getCurrentRole();
 
         if (activeUserId != null) {
-            boolean isAssigned = task.getUsers() != null && 
-                                 task.getUsers().stream().anyMatch(u -> u.getId().equals(activeUserId));
-            
+            boolean isAssigned = task.getUsers() != null &&
+                    task.getUsers().stream().anyMatch(u -> u.getId().equals(activeUserId));
+
             boolean isParent = "PARENT".equalsIgnoreCase(role);
 
             if (!isAssigned && !isParent) {
-                throw new RuntimeException("Access denied: You must be assigned to this task or be a parent to complete it");
+                throw new RuntimeException(
+                        "Access denied: You must be assigned to this task or be a parent to complete it");
             }
         }
 
@@ -124,13 +126,14 @@ public class TaskService {
         String role = backend.common.security.SecurityUtils.getCurrentRole();
 
         if (activeUserId != null) {
-            boolean isAssigned = task.getUsers() != null && 
-                                 task.getUsers().stream().anyMatch(u -> u.getId().equals(activeUserId));
+            boolean isAssigned = task.getUsers() != null &&
+                    task.getUsers().stream().anyMatch(u -> u.getId().equals(activeUserId));
 
             boolean isParent = "PARENT".equalsIgnoreCase(role);
 
             if (!isAssigned && !isParent) {
-                throw new RuntimeException("Access denied: You must be assigned to this task or be a parent to uncomplete it");
+                throw new RuntimeException(
+                        "Access denied: You must be assigned to this task or be a parent to uncomplete it");
             }
         }
 
@@ -157,10 +160,6 @@ public class TaskService {
     public void deleteTask(Long id) {
         validateParentRole();
         taskRepository.deleteById(id);
-    }
-
-    public Task saveTask(Task task) {
-        return taskRepository.save(task);
     }
 
     public Task updateTask(Long taskId, Task updatedTask, List<Long> userIds, Long imageId) {
@@ -199,8 +198,4 @@ public class TaskService {
         return taskRepository.save(existing);
     }
 
-    @Transactional(readOnly = true)
-    public List<Task> getTasksByUserId(Long userId) {
-        return getTasksForUser(userId);
-    }
 }
